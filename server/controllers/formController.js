@@ -3,6 +3,7 @@ const Branch = require("../models/Branch");
 const Status = require("../models/Status");
 const mongoose = require("mongoose");
 const RecordHistory = require("../models/RecordHistory");
+const Contractor = require("../models/Contractor");
 
 // Get all assigned branch IDs, including legacy single-branch users
 const getAssignedBranchIds = (user) => {
@@ -33,6 +34,7 @@ const createFormRecord = async (req, res) => {
       customerName,
       contactNo,
       serviceAdvisor,
+      contractor,
       surveyorName,
       surveyDate,
       whatsappGroupCreationDate,
@@ -135,6 +137,30 @@ const createFormRecord = async (req, res) => {
       });
     }
 
+
+    // Contractor must belong to the selected branch
+    let selectedContractor = null;
+
+    if (contractor) {
+      if (!mongoose.Types.ObjectId.isValid(contractor)) {
+        return res.status(400).json({
+          message: "Invalid contractor ID",
+        });
+      }
+
+      selectedContractor = await Contractor.findOne({
+        _id: contractor,
+        branch: assignedBranch,
+        isActive: true,
+      });
+
+      if (!selectedContractor) {
+        return res.status(400).json({
+          message: "Selected contractor does not belong to this branch or is inactive",
+        });
+      }
+    }
+
     // ----------------------------------
     // Generate Sl No
     // ----------------------------------
@@ -197,6 +223,7 @@ const createFormRecord = async (req, res) => {
       contactNo,
 
       serviceAdvisor,
+      contractor: selectedContractor?._id || null,
       surveyorName,
       surveyDate: surveyDate || undefined,
 
@@ -278,7 +305,8 @@ const createFormRecord = async (req, res) => {
     const createdRecord = await FormRecord.findById(record._id)
       .populate("branch", "name code")
       .populate("createdBy", "name email role")
-      .populate("presentStatus", "name section");
+      .populate("presentStatus", "name section")
+      .populate("contractor", "name branch");
 
     res.status(201).json({
       message: "Form record created successfully",
@@ -392,6 +420,7 @@ const getFormRecords = async (req, res) => {
       .populate("branch", "name code")
       .populate("createdBy", "name email role")
       .populate("presentStatus", "name section")
+      .populate("contractor", "name branch")
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(pageLimit);
@@ -434,6 +463,7 @@ const updateFormRecord = async (req, res) => {
       customerName,
       contactNo,
       serviceAdvisor,
+      contractor,
       surveyorName,
       surveyDate,
       whatsappGroupCreationDate,
@@ -558,6 +588,32 @@ const updateFormRecord = async (req, res) => {
       record.serviceAdvisor = serviceAdvisor;
     }
 
+    if (contractor !== undefined) {
+      if (contractor === "" || contractor === null) {
+        record.contractor = null;
+      } else {
+        if (!mongoose.Types.ObjectId.isValid(contractor)) {
+          return res.status(400).json({
+            message: "Invalid contractor ID",
+          });
+        }
+
+        const selectedContractor = await Contractor.findOne({
+          _id: contractor,
+          branch: record.branch,
+          isActive: true,
+        });
+
+        if (!selectedContractor) {
+          return res.status(400).json({
+            message: "Selected contractor does not belong to this branch or is inactive",
+          });
+        }
+
+        record.contractor = selectedContractor._id;
+      }
+    }
+
     if (surveyorName !== undefined) {
       record.surveyorName = surveyorName;
     }
@@ -658,6 +714,26 @@ const updateFormRecord = async (req, res) => {
       record.bodyshopRemarks = bodyshopRemarks;
     }
 
+
+    // Ensure the existing contractor still matches the record's branch
+    if (record.contractor) {
+      const contractorMatchesBranch = await Contractor.exists({
+        _id: record.contractor,
+        branch: record.branch,
+      });
+
+      if (!contractorMatchesBranch) {
+        return res.status(400).json({
+          message:
+            "The selected contractor does not belong to the updated branch. Please select a matching contractor or clear the contractor field.",
+        });
+      }
+    }
+
+
+
+
+
     const currentStatus = record.presentStatus
       ? await Status.findById(record.presentStatus).select("name section")
       : null;
@@ -722,7 +798,8 @@ const updateFormRecord = async (req, res) => {
     const updatedRecord = await FormRecord.findById(record._id)
       .populate("branch", "name code")
       .populate("createdBy", "name email role")
-      .populate("presentStatus", "name section");
+      .populate("presentStatus", "name section")
+      .populate("contractor", "name branch");
 
     res.status(200).json({
       message: "Form record updated successfully",

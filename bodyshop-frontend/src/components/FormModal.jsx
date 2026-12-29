@@ -28,6 +28,7 @@ const initialForm = {
   contactNo: "",
 
   serviceAdvisor: "",
+  contractor: "",
   surveyorName: "",
   surveyDate: "",
 
@@ -427,6 +428,7 @@ function FormModal({ isOpen, onClose, editRecord = null, onSuccess }) {
   const [insuranceCompanies, setInsuranceCompanies] = useState([]);
 
   const [serviceAdvisors, setServiceAdvisors] = useState([]);
+  const [contractors, setContractors] = useState([]);
 
   const isEditMode = Boolean(editRecord);
 
@@ -541,6 +543,39 @@ function FormModal({ isOpen, onClose, editRecord = null, onSuccess }) {
     fetchServiceAdvisors();
   }, [isOpen, form.branch]);
 
+  useEffect(() => {
+    if (!isOpen || !form.branch) {
+      setContractors([]);
+      return;
+    }
+
+    let cancelled = false;
+
+    const fetchContractors = async () => {
+      try {
+        const response = await api.get("/contractors", {
+          params: { branchId: form.branch },
+        });
+
+        if (!cancelled) {
+          setContractors(response.data.contractors || []);
+        }
+      } catch (error) {
+        console.error("Failed to load contractors:", error);
+
+        if (!cancelled) {
+          setContractors([]);
+        }
+      }
+    };
+
+    fetchContractors();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, form.branch]);
+
   /*
 
    * Fill form when editing
@@ -569,6 +604,7 @@ function FormModal({ isOpen, onClose, editRecord = null, onSuccess }) {
         contactNo: editRecord.contactNo || "",
 
         serviceAdvisor: editRecord.serviceAdvisor || "",
+        contractor: editRecord.contractor?._id || editRecord.contractor || "",
         surveyorName: editRecord.surveyorName || "",
         surveyDate: formatDateForInput(editRecord.surveyDate),
 
@@ -649,8 +685,8 @@ function FormModal({ isOpen, onClose, editRecord = null, onSuccess }) {
 
     setForm((previous) => ({
       ...previous,
-
       [name]: value,
+      ...(name === "branch" ? { contractor: "" } : {}),
     }));
   };
 
@@ -1936,6 +1972,35 @@ function FormModal({ isOpen, onClose, editRecord = null, onSuccess }) {
                       ) && (
                         <option value={form.serviceAdvisor}>
                           {form.serviceAdvisor} (existing)
+                        </option>
+                      )}
+                  </select>
+                </div>
+
+                <div className="bs-form-modal-field">
+                  <label htmlFor="bs-contractor">Contractor</label>
+
+                  <select
+                    id="bs-contractor"
+                    name="contractor"
+                    value={form.contractor || ""}
+                    onChange={handleChange}
+                    disabled={!form.branch}
+                  >
+                    <option value="">Select contractor</option>
+
+                    {contractors.map((contractor) => (
+                      <option key={contractor._id} value={contractor._id}>
+                        {contractor.name}
+                      </option>
+                    ))}
+
+                    {form.contractor &&
+                      !contractors.some(
+                        (item) => item._id === form.contractor,
+                      ) && (
+                        <option value={form.contractor}>
+                          Existing contractor
                         </option>
                       )}
                   </select>

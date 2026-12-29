@@ -571,6 +571,7 @@ const getDashboard = async (req, res) => {
       .populate("branch", "name code")
       .populate("createdBy", "name email role")
       .populate("presentStatus", "name section")
+      .populate("contractor", "name branch")
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(pageLimit);

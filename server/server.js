@@ -14,6 +14,7 @@ const statusRoutes = require("./routes/statusRoutes");
 const vehicleModelRoutes = require("./routes/vehicleModelRoutes");
 const insuranceCompanyRoutes = require("./routes/insuranceCompanyRoutes");
 const serviceAdvisorRoutes = require("./routes/serviceAdvisorRoutes");
+const contractorRoutes = require("./routes/contractorRoutes");
 
 
 
@@ -40,6 +41,7 @@ app.use("/api/statuses", statusRoutes);
 app.use("/api/vehicle-models", vehicleModelRoutes);
 app.use("/api/insurance-companies", insuranceCompanyRoutes);
 app.use("/api/service-advisors", serviceAdvisorRoutes);
+app.use("/api/contractors", contractorRoutes);
 
 // Test route
 app.get("/", (req, res) => {

@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import "./AdminManagementPanel.css";
 
@@ -8,6 +7,7 @@ import StatusManagement from "./StatusManagement";
 import ModelManagement from "./ModelManagement";
 import InsuranceManagement from "./InsuranceManagement";
 import ServiceAdvisorManagement from "./ServiceAdvisorManagement";
+import ContractorManagement from "./ContractorManagement";
 
 const sections = [
   { id: "branches", label: "Branches", icon: "⑂" },
@@ -16,6 +16,7 @@ const sections = [
   { id: "models", label: "Models", icon: "🚙" },
   { id: "insurance", label: "Insurance", icon: "▤" },
   { id: "service-advisors", label: "Service Advisers", icon: "♧" },
+  { id: "contractors", label: "Contractors", icon: "♙" },
 ];
 
 function AdminManagementPanel({ isOpen, onClose }) {
@@ -23,9 +24,7 @@ function AdminManagementPanel({ isOpen, onClose }) {
 
   if (!isOpen) return null;
 
-  const activeItem = sections.find(
-    (item) => item.id === activeSection
-  );
+  const activeItem = sections.find((item) => item.id === activeSection);
 
   return (
     <div
@@ -44,9 +43,7 @@ function AdminManagementPanel({ isOpen, onClose }) {
       >
         <header className="bs-admin-panel-header">
           <div className="bs-admin-panel-heading">
-            <span className="bs-admin-panel-eyebrow">
-              ADMINISTRATION
-            </span>
+            <span className="bs-admin-panel-eyebrow">ADMINISTRATION</span>
 
             <h2>Management</h2>
 
@@ -63,10 +60,7 @@ function AdminManagementPanel({ isOpen, onClose }) {
           </button>
         </header>
 
-        <nav
-          className="bs-admin-panel-nav"
-          aria-label="Management sections"
-        >
+        <nav className="bs-admin-panel-nav" aria-label="Management sections">
           {sections.map((item) => (
             <button
               key={item.id}
@@ -75,17 +69,13 @@ function AdminManagementPanel({ isOpen, onClose }) {
                 activeSection === item.id ? "is-active" : ""
               }`}
               onClick={() => setActiveSection(item.id)}
-              aria-current={
-                activeSection === item.id ? "page" : undefined
-              }
+              aria-current={activeSection === item.id ? "page" : undefined}
             >
               {/* <span className="bs-admin-panel-nav-icon">
                 {item.icon}
               </span> */}
 
-              <span className="bs-admin-panel-nav-label">
-                {item.label}
-              </span>
+              <span className="bs-admin-panel-nav-label">{item.label}</span>
             </button>
           ))}
         </nav>
@@ -99,14 +89,13 @@ function AdminManagementPanel({ isOpen, onClose }) {
                   "Create and manage branch locations."}
                 {activeSection === "users" &&
                   "Manage user and manager accounts."}
-                {activeSection === "statuses" &&
-                  "Configure record statuses."}
-                {activeSection === "models" &&
-                  "Manage vehicle models."}
-                {activeSection === "insurance" &&
-                  "Manage insurance companies."}
+                {activeSection === "statuses" && "Configure record statuses."}
+                {activeSection === "models" && "Manage vehicle models."}
+                {activeSection === "insurance" && "Manage insurance companies."}
                 {activeSection === "service-advisors" &&
                   "Manage service advisers by branch."}
+                {activeSection === "contractors" &&
+                  "Manage contractors by branch."}
               </p>
             </div>
           </div>
@@ -120,6 +109,7 @@ function AdminManagementPanel({ isOpen, onClose }) {
             {activeSection === "service-advisors" && (
               <ServiceAdvisorManagement />
             )}
+            {activeSection === "contractors" && <ContractorManagement />}
           </div>
         </section>
 

@@ -185,6 +185,12 @@ const formRecordSchema = new mongoose.Schema(
       trim: true,
     },
 
+    contractor: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Contractor",
+      default: null,
+    },
+
     surveyorName: {
       type: String,
       trim: true,
